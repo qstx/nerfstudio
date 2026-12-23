@@ -367,7 +367,7 @@ class Nerfstudio(DataParser):
 
                     from nerfstudio.process_data.colmap_utils import create_ply_from_colmap
 
-                    with open(self.config.data / "transforms.json") as f:
+                    with open(self.config.data / "transforms.json", encoding="utf-8") as f:
                         transforms = json.load(f)
 
                     # Update dataset if missing the applied_transform field.

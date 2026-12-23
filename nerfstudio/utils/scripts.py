@@ -34,8 +34,10 @@ def run_command(cmd: str, verbose=False) -> Optional[str]:
         CONSOLE.rule("[bold red] :skull: :skull: :skull: ERROR :skull: :skull: :skull: ", style="red")
         CONSOLE.print(f"[bold red]Error running command: {cmd}")
         CONSOLE.rule(style="red")
-        CONSOLE.print(out.stderr.decode("utf-8"))
+        if out.stderr is not None:
+            # Windows shells commonly emit text in the system codepage rather than UTF-8.
+            CONSOLE.print(out.stderr.decode("utf-8", errors="replace"))
         sys.exit(1)
     if out.stdout is not None:
-        return out.stdout.decode("utf-8")
+        return out.stdout.decode("utf-8", errors="replace")
     return out

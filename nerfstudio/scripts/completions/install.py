@@ -348,6 +348,10 @@ def main(mode: ConfigureMode = "install") -> None:
         shells: Shell(s) to install or uninstall.
     """
 
+    if sys.platform == "win32":
+        CONSOLE.log("[yellow]Shell completions are only supported for bash and zsh; skipping on Windows.")
+        return
+
     if "HOME" not in os.environ:
         CONSOLE.log("[bold red]$HOME is not set. Exiting.")
         return

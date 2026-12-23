@@ -39,6 +39,7 @@ from nerfstudio.data.utils.dataparsers_utils import (
     get_train_eval_split_interval,
 )
 from nerfstudio.process_data.colmap_utils import parse_colmap_camera_params
+from nerfstudio.utils import install_checks
 from nerfstudio.utils.rich_utils import CONSOLE, status
 from nerfstudio.utils.scripts import run_command
 
@@ -616,7 +617,7 @@ class ColmapDataParser(DataParser):
                 path_out = get_fname(path)
                 path_out.parent.mkdir(parents=True, exist_ok=True)
                 ffmpeg_cmd = [
-                    f'ffmpeg -y -noautorotate -i "{path}" ',
+                    f'{install_checks.get_ffmpeg_cmd() or "ffmpeg"} -y -noautorotate -i "{path}" ',
                     f"-q:v 2 -vf scale={w_scaled}:{h_scaled}{nn_flag} ",
                     f'"{path_out}"',
                 ]

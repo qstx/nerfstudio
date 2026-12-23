@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import random
 import socket
+import sys
 import traceback
 from datetime import timedelta
 from typing import Any, Callable, Literal, Optional
@@ -136,8 +137,10 @@ def _distributed_worker(
     assert torch.cuda.is_available(), "cuda is not available. Please check your installation."
     global_rank = machine_rank * num_devices_per_machine + local_rank
 
+    # NCCL is not available on Windows; the gloo backend supports both CPU and GPU on all platforms.
+    backend = "nccl" if device_type == "cuda" and sys.platform != "win32" else "gloo"
     dist.init_process_group(
-        backend="nccl" if device_type == "cuda" else "gloo",
+        backend=backend,
         init_method=dist_url,
         world_size=world_size,
         rank=global_rank,

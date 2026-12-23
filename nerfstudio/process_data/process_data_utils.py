@@ -33,6 +33,7 @@ except ImportError:
 
 import numpy as np
 
+from nerfstudio.utils import install_checks
 from nerfstudio.utils.rich_utils import CONSOLE, status
 from nerfstudio.utils.scripts import run_command
 
@@ -171,7 +172,7 @@ def convert_video_to_images(
             sys.exit(1)
         CONSOLE.print("Number of frames in video:", num_frames)
 
-        ffmpeg_cmd = f'ffmpeg -i "{video_path}"'
+        ffmpeg_cmd = f'{install_checks.get_ffmpeg_cmd() or "ffmpeg"} -i "{video_path}"'
 
         crop_cmd = ""
         if crop_factor != (0.0, 0.0, 0.0, 0.0):
@@ -286,7 +287,8 @@ def copy_images_list(
                 shutil.copy(image_path, copied_image_path)
             else:
                 # Slow path; let ffmpeg perform autorotation (and clear metadata)
-                ffmpeg_cmd = f"ffmpeg -y -i {image_path} -metadata:s:v:0 rotate=0 {copied_image_path}"
+                ffmpeg = install_checks.get_ffmpeg_cmd() or "ffmpeg"
+                ffmpeg_cmd = f'{ffmpeg} -y -i "{image_path}" -metadata:s:v:0 rotate=0 "{copied_image_path}"'
                 if verbose:
                     CONSOLE.log(f"... {ffmpeg_cmd}")
                 run_command(ffmpeg_cmd, verbose=verbose)
@@ -314,7 +316,10 @@ def copy_images_list(
     # (Unfortunately, that is much slower.)
     for framenum in range(1, (1 if same_dimensions else num_frames) + 1):
         framename = f"{image_prefix}%05d" if same_dimensions else f"{image_prefix}{framenum:05d}"
-        ffmpeg_cmd = f'ffmpeg -y -noautorotate -i "{image_dir / f"{framename}{copied_image_paths[0].suffix}"}" '
+        ffmpeg_cmd = (
+            f'{install_checks.get_ffmpeg_cmd() or "ffmpeg"} -y -noautorotate '
+            f'-i "{image_dir / f"{framename}{copied_image_paths[0].suffix}"}" '
+        )
 
         crop_cmd = ""
         if crop_border_pixels is not None:
@@ -476,7 +481,7 @@ def downscale_images(
                 filename = f.name
                 nn_flag = "" if not nearest_neighbor else ":flags=neighbor"
                 ffmpeg_cmd = [
-                    f'ffmpeg -y -noautorotate -i "{image_dir / filename}" ',
+                    f'{install_checks.get_ffmpeg_cmd() or "ffmpeg"} -y -noautorotate -i "{image_dir / filename}" ',
                     f"-q:v 2 -vf scale=iw/{downscale_factor}:ih/{downscale_factor}{nn_flag} ",
                     f'"{downscale_dir / filename}"',
                 ]

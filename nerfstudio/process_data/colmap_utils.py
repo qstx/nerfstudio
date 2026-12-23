@@ -43,6 +43,17 @@ from nerfstudio.utils.rich_utils import CONSOLE, status
 from nerfstudio.utils.scripts import run_command
 
 
+def _quote_arg(value) -> str:
+    """Quotes a command line argument so paths containing spaces work in POSIX shells and cmd.exe.
+
+    Args:
+        value: Argument to quote (usually a path or executable name).
+    Returns:
+        The quoted argument as a string.
+    """
+    return f'"{value}"'
+
+
 def get_colmap_version(colmap_cmd: str, default_version: str = "3.8") -> Version:
     """Returns the version of COLMAP.
     This code assumes that colmap returns a version string of the form
@@ -53,7 +64,7 @@ def get_colmap_version(colmap_cmd: str, default_version: str = "3.8") -> Version
     Returns:
         The version of COLMAP.
     """
-    output = run_command(f"{colmap_cmd} -h", verbose=False)
+    output = run_command(f'{_quote_arg(colmap_cmd)} -h', verbose=False)
     assert output is not None
     for line in output.split("\n"):
         if line.startswith("COLMAP"):
@@ -121,15 +132,15 @@ def run_colmap(
 
     # Feature extraction
     feature_extractor_cmd = [
-        f"{colmap_cmd} feature_extractor",
-        f"--database_path {colmap_dir / 'database.db'}",
-        f"--image_path {image_dir}",
+        f"{_quote_arg(colmap_cmd)} feature_extractor",
+        f"--database_path {_quote_arg(colmap_dir / 'database.db')}",
+        f"--image_path {_quote_arg(image_dir)}",
         "--ImageReader.single_camera 1",
         f"--ImageReader.camera_model {camera_model.value}",
         f"--SiftExtraction.use_gpu {int(gpu)}",
     ]
     if camera_mask_path is not None:
-        feature_extractor_cmd.append(f"--ImageReader.camera_mask_path {camera_mask_path}")
+        feature_extractor_cmd.append(f"--ImageReader.camera_mask_path {_quote_arg(camera_mask_path)}")
     feature_extractor_cmd = " ".join(feature_extractor_cmd)
     with status(msg="[bold yellow]Running COLMAP feature extractor...", spinner="moon", verbose=verbose):
         run_command(feature_extractor_cmd, verbose=verbose)
@@ -138,8 +149,8 @@ def run_colmap(
 
     # Feature matching
     feature_matcher_cmd = [
-        f"{colmap_cmd} {matching_method}_matcher",
-        f"--database_path {colmap_dir / 'database.db'}",
+        f"{_quote_arg(colmap_cmd)} {matching_method}_matcher",
+        f"--database_path {_quote_arg(colmap_dir / 'database.db')}",
         f"--SiftMatching.use_gpu {int(gpu)}",
     ]
     if matching_method == "vocab_tree":
@@ -154,10 +165,10 @@ def run_colmap(
     sparse_dir = colmap_dir / "sparse"
     sparse_dir.mkdir(parents=True, exist_ok=True)
     mapper_cmd = [
-        f"{colmap_cmd} mapper",
-        f"--database_path {colmap_dir / 'database.db'}",
-        f"--image_path {image_dir}",
-        f"--output_path {sparse_dir}",
+        f"{_quote_arg(colmap_cmd)} mapper",
+        f"--database_path {_quote_arg(colmap_dir / 'database.db')}",
+        f"--image_path {_quote_arg(image_dir)}",
+        f"--output_path {_quote_arg(sparse_dir)}",
     ]
     if colmap_version >= Version("3.7"):
         mapper_cmd.append("--Mapper.ba_global_function_tolerance=1e-6")
@@ -175,9 +186,9 @@ def run_colmap(
     if refine_intrinsics:
         with status(msg="[bold yellow]Refine intrinsics...", spinner="dqpb", verbose=verbose):
             bundle_adjuster_cmd = [
-                f"{colmap_cmd} bundle_adjuster",
-                f"--input_path {sparse_dir}/0",
-                f"--output_path {sparse_dir}/0",
+                f"{_quote_arg(colmap_cmd)} bundle_adjuster",
+                f"--input_path {_quote_arg(sparse_dir / '0')}",
+                f"--output_path {_quote_arg(sparse_dir / '0')}",
                 "--BundleAdjustment.refine_principal_point 1",
             ]
             run_command(" ".join(bundle_adjuster_cmd), verbose=verbose)

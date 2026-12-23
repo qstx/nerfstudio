@@ -81,6 +81,7 @@ We hope nerfstudio enables you to build faster 🔨 learn together 📚 and cont
 :caption: Getting Started
 
 quickstart/installation
+quickstart/windows_native
 quickstart/first_nerf
 quickstart/existing_dataset
 quickstart/custom_dataset

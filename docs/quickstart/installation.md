@@ -16,6 +16,8 @@ Nerfstudio on Windows is less tested and more fragile, due to way more moving pa
 The instructions also tend to break over time as updates to different Windows packages happen.  
 Installing Nerfstudio on Linux instead is recommended if you have the option.  
 Alternatively, installing Nerfstudio under WSL2 (temporary unofficial guide [here](https://gist.github.com/SharkWipf/0a3fc1be3ea88b0c9640db6ce15b44b9), not guaranteed to work) is also an option, but this comes with its own set of caveats.
+
+A maintained native Windows path (PowerShell setup script, automatic MSVC/CUDA discovery, Windows-specific fixes) is described in [Native Windows Setup](windows_native.md).
 :::
 
 Install [Git](https://git-scm.com/downloads).

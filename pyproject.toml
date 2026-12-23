@@ -69,7 +69,12 @@ dependencies = [
     "pathos",
     "packaging",
     "fpsample",
-    "tensorly"
+    "tensorly",
+    # Windows-specific workarounds:
+    # pywinpty>=2.0.14 no longer ships wheels for Python < 3.10 and fails to build from source there.
+    "pywinpty<2.0.14; sys_platform == 'win32' and python_version < '3.10'",
+    # Bundle an ffmpeg binary on Windows so video processing works without a manual ffmpeg install.
+    "imageio-ffmpeg>=0.5.1; sys_platform == 'win32'",
 ]
 
 [project.urls]

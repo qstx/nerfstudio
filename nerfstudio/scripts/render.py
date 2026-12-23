@@ -549,7 +549,7 @@ class RenderCameraPath(BaseRender):
                 # stack the left and right eye renders vertically for ODS final output
                 ffmpeg_ods_command = ""
                 if self.output_format == "video":
-                    ffmpeg_ods_command = f'ffmpeg -y -i "{left_eye_path}" -i "{right_eye_path}" -filter_complex "[0:v]pad=iw:2*ih[int];[int][1:v]overlay=0:h" -c:v libx264 -crf 23 -preset veryfast "{self.output_path}"'
+                    ffmpeg_ods_command = f'{install_checks.get_ffmpeg_cmd() or "ffmpeg"} -y -i "{left_eye_path}" -i "{right_eye_path}" -filter_complex "[0:v]pad=iw:2*ih[int];[int][1:v]overlay=0:h" -c:v libx264 -crf 23 -preset veryfast "{self.output_path}"'
                     run_command(ffmpeg_ods_command, verbose=False)
                 if self.output_format == "images":
                     # create a folder for the stacked renders
